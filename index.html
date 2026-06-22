@@ -1,0 +1,767 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>फाटक मित्र - लाइव ट्रैकर (Palej)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700;900&family=Poppins:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Header Section -->
+    <header class="bg-slate-800/80 backdrop-blur-md border-b border-slate-700/60 p-3 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-amber-600 to-amber-400 text-slate-950 p-2 rounded-xl font-black text-lg shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-200">फाटक मित्र</h1>
+                    <p class="text-[10px] text-emerald-400 flex items-center gap-1 font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> पालेज (Palej) नेटवर्क
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Active Users Badge -->
+            <div class="bg-slate-900/80 border border-slate-700 px-2.5 py-1 rounded-xl flex items-center gap-1.5">
+                <i class="fa-solid fa-eye text-emerald-400 text-[10px] animate-pulse"></i>
+                <span class="text-[11px] font-mono font-bold text-slate-300" id="activeUsersCount">1</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-md w-full mx-auto p-4 space-y-4 pb-24">
+
+        <!-- SLIM SP PIZZA GROUP & SAFWAN PATHAN BRANDING CARD -->
+        <div class="bg-gradient-to-r from-amber-500/15 via-slate-800/60 to-slate-800/40 rounded-2xl px-3.5 py-2 border border-amber-500/20 shadow-md relative overflow-hidden flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="text-amber-400 text-sm">
+                    <i class="fa-solid fa-pizza-slice"></i>
+                </div>
+                <div>
+                    <h2 class="text-[11px] font-black text-white tracking-wide">
+                        <span class="text-amber-400 font-extrabold tracking-wider">SP PIZZA GROUP</span> समर्पित सेवा
+                    </h2>
+                    <p class="text-[9px] text-slate-400">मुख्य डेवलपर: <span class="text-slate-300 font-bold">सफवान पठान</span></p>
+                </div>
+            </div>
+            <span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-md font-extrabold border border-amber-500/20 uppercase tracking-widest">PALEJ</span>
+        </div>
+
+        <!-- File Protocol Warning -->
+        <div id="fileProtocolWarning" class="bg-amber-500/10 border-2 border-amber-500/30 text-amber-300 p-3 rounded-2xl text-[11px] space-y-1 hidden">
+            <div class="flex items-start gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-sm mt-0.5 animate-pulse text-amber-400"></i>
+                <div>
+                    <p class="font-bold text-amber-400">सीधे फ़ाइल खोलने की चेतावनी (file://)</p>
+                    <p class="text-slate-300 leading-tight">सुरक्षा कारणों से फ़ायरबेस कनेक्शन ब्लॉक हो सकता है। कृपया इसे Netlify पर होस्ट करें।</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connection Error Banner -->
+        <div id="connectionErrorBanner" class="bg-rose-500/20 border border-rose-500/50 text-rose-300 p-3 rounded-2xl text-[11px] flex items-start gap-2 hidden">
+            <i class="fa-solid fa-circle-exclamation text-sm mt-0.5 animate-pulse"></i>
+            <div>
+                <p class="font-bold">डेटाबेस कनेक्शन रुका हुआ है!</p>
+                <p id="errorDetails" class="text-slate-400">कनेक्शन स्थापित नहीं किया जा सका।</p>
+            </div>
+        </div>
+
+        <!-- COMPACT GATE SELECTOR DROPDOWN -->
+        <div class="bg-slate-800/80 rounded-2xl p-2.5 border border-slate-700/60 shadow-md flex items-center justify-between gap-3">
+            <label for="gateSelect" class="text-[11px] text-amber-400 uppercase tracking-wider font-black flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-train text-[10px]"></i> फाटक चुनें:
+            </label>
+            <div class="relative flex-grow">
+                <select id="gateSelect" onchange="onGateChange()" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-xs rounded-xl px-2.5 py-1.5 text-white font-bold outline-none appearance-none cursor-pointer transition">
+                    <option value="valan_fatak">1. Valan Fatak (Palej)</option>
+                    <option value="kisnar_fatak">2. Kisnar Fatak (Palej)</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reliability Score Info Block -->
+        <div class="bg-slate-800/20 rounded-xl px-3 py-1.5 border border-slate-700/30 flex justify-between items-center text-[11px]">
+            <span class="text-slate-400 flex items-center gap-1"><i class="fa-solid fa-location-dot text-rose-500 text-[10px]"></i> चयनित फाटक स्थिति:</span>
+            <span class="font-bold text-amber-400" id="reliabilityScore">100% विश्वसनीय</span>
+        </div>
+
+        <!-- ALWAYS ACTIVE NEXT TRAIN ALERT & COUNTDOWN WIDGET -->
+        <div id="smartTrainAlertBlock" class="bg-gradient-to-r from-amber-600/10 to-slate-800 border border-amber-500/30 p-4 rounded-2xl shadow-lg space-y-3">
+            <div class="flex items-center justify-between">
+                <p class="text-[10px] uppercase text-amber-400 tracking-wider font-black flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> अगली संभावित ट्रेन (Palej Station)
+                </p>
+                <span id="alertTimeCountdown" class="bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-lg font-mono text-[11px] font-black border border-amber-400">
+                    00:00:00
+                </span>
+            </div>
+            <div class="bg-slate-950/40 px-3 py-2 rounded-xl border border-slate-700/30 flex items-center justify-between">
+                <div>
+                    <h4 id="alertTrainName" class="text-xs font-black text-slate-200">---</h4>
+                    <p id="alertTrainDetails" class="text-[9px] text-slate-400 mt-0.5">समय: --:-- | दिशा: --</p>
+                </div>
+                <div id="gateCloseWarningLabel" class="hidden text-[10px] text-rose-400 font-bold bg-rose-500/10 px-2.5 py-1 rounded-lg border border-rose-500/20 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-exclamation animate-pulse"></i> फाटक बंद हो सकता है!
+                </div>
+            </div>
+        </div>
+
+        <!-- RE-DESIGNED SLIM HORIZONTAL STATUS DISPLAY (CARD) -->
+        <div id="statusCard" class="rounded-2xl p-4 shadow-xl transition-all duration-500 border-2 bg-slate-800/20 border-slate-700 space-y-3">
+            <div class="flex items-center justify-center gap-4 text-left">
+                <!-- Slimmer Icon Container -->
+                <div id="statusIconContainer" class="w-16 h-16 rounded-full flex items-center justify-center text-3xl bg-slate-700 text-slate-400 shrink-0 shadow-inner">
+                    <i id="statusIcon" class="fa-solid fa-circle-notch animate-spin"></i>
+                </div>
+                <div>
+                    <!-- Status Badge -->
+                    <div id="statusBadge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-700 text-slate-400 mb-0.5">
+                        लोडिंग...
+                    </div>
+                    <!-- Main Status Text -->
+                    <h3 id="statusText" class="text-base font-black tracking-tight text-slate-400">कनेक्ट किया जा रहा है...</h3>
+                </div>
+            </div>
+
+            <!-- Timer / Elapsed Time Slimmed Down -->
+            <div class="w-full bg-slate-900/60 border border-slate-700/40 rounded-xl px-3 py-1 flex items-center justify-between">
+                <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">इस स्थिति में बीता समय:</span>
+                <span id="liveTimer" class="text-base font-mono font-black text-slate-300">00:00:00</span>
+            </div>
+
+            <!-- Verified / Upvote Section -->
+            <div id="verificationArea" class="pt-2 border-t border-slate-700/40 flex flex-col items-center justify-center hidden">
+                <p class="text-[10px] text-slate-400 mb-1.5" id="verifiedByText">क्या आप भी वहां हैं? पुष्टि करें:</p>
+                <div class="flex gap-2">
+                    <button id="upvoteBtn" onclick="voteStatus(true)" class="bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-emerald-400 px-3.5 py-1.5 rounded-xl text-[10px] font-bold flex items-center gap-1 transition active:scale-95">
+                        <i class="fa-solid fa-thumbs-up"></i> हाँ (<span id="upvoteCount">0</span>)
+                    </button>
+                    <button id="downvoteBtn" onclick="voteStatus(false)" class="bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 px-3.5 py-1.5 rounded-xl text-[10px] font-bold flex items-center gap-1 transition active:scale-95">
+                        <i class="fa-solid fa-thumbs-down"></i> नहीं (<span id="downvoteCount">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <p id="updateSource" class="text-[9px] text-slate-500 italic">
+                डेटाबेस सिंक किया जा रहा है...
+            </p>
+        </div>
+
+        <!-- USER REPORTING BUTTONS -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-3xl p-4 shadow-lg relative overflow-hidden">
+            <h3 class="text-xs font-bold text-slate-200 mb-1 flex items-center gap-1.5">
+                <i class="fa-solid fa-pen-to-square text-amber-400"></i> स्थिति बदलें (रिपोर्ट करें)
+            </h3>
+            <p class="text-[11px] text-slate-400 mb-3 leading-tight">आपका एक सही अपडेट पालेज वासियों को ट्रैफिक से बचा सकता है।</p>
+            
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="reportNewStatus('OPEN')" class="group relative overflow-hidden bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white py-3 px-3 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-emerald-900/20 transition active:scale-95">
+                    <span class="text-base"><i class="fa-solid fa-lock-open group-hover:rotate-12 transition"></i></span>
+                    <span class="text-xs">फाटक खुल गया है</span>
+                </button>
+                <button onclick="reportNewStatus('CLOSED')" class="group relative overflow-hidden bg-gradient-to-b from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white py-3 px-3 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-rose-900/20 transition active:scale-95">
+                    <span class="text-base"><i class="fa-solid fa-road-barrier group-hover:-translate-y-0.5 transition"></i></span>
+                    <span class="text-xs">फाटक बंद हो गया है</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- LIVE CHAT / PUBLIC BOARD -->
+        <div class="bg-slate-800/50 border border-slate-700/60 rounded-3xl p-4 shadow-lg space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-slate-200 text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-comments text-sky-400"></i> लाइव चर्चा (कम्युनिटी बोर्ड)
+                </h3>
+                <span id="chatGateLabel" class="text-[9px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-semibold">Valan Chat</span>
+            </div>
+
+            <!-- Messages Container -->
+            <div id="chatMessages" class="space-y-2 max-h-[150px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-700">
+                <p class="text-xs text-slate-500 text-center py-3">संदेश लोड हो रहे हैं...</p>
+            </div>
+
+            <!-- Chat Send Form -->
+            <form id="chatForm" onsubmit="sendChatMessage(event)" class="flex gap-2">
+                <input type="text" id="chatInput" placeholder="ट्रेन आ रही है या रास्ता साफ़ है? यहाँ लिखें..." class="flex-grow bg-slate-900 border border-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none transition" required>
+                <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center transition active:scale-95">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- RECENT ACTIVITY LOGS -->
+        <div class="bg-slate-800/30 border border-slate-700/40 rounded-3xl p-4 shadow-md space-y-2.5">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-slate-200 text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check text-slate-400"></i> आज का इतिहास (Logs)
+                </h3>
+                <span class="text-[10px] text-slate-400" id="logCount">0 गतिविधियां</span>
+            </div>
+            <!-- Scroll Container for Logs to prevent page length issues -->
+            <div class="space-y-2 max-h-[150px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-700" id="historyLogs">
+                <p class="text-xs text-slate-500 text-center py-3">इतिहास लोड हो रहा है...</p>
+            </div>
+        </div>
+
+        <!-- INTERACTIVE TRAIN TIMETABLE & FILTRATION CARD AT THE BOTTOM -->
+        <div class="bg-slate-800/60 border border-slate-700/80 rounded-3xl p-4 shadow-xl space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-700/60 pb-2">
+                <h3 class="font-bold text-slate-200 text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-days text-amber-400"></i> पालेज रेलवे समय सारणी
+                </h3>
+                <span class="text-[9px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-bold">22 ठहराव</span>
+            </div>
+            
+            <!-- Direction Filtration Buttons -->
+            <div class="flex gap-1.5">
+                <button onclick="filterDirection('ALL')" id="btnDirALL" class="bg-amber-500 text-slate-950 px-2.5 py-1 rounded-lg text-[9px] font-black tracking-wide transition">सभी ट्रेनें</button>
+                <button onclick="filterDirection('North')" id="btnDirNorth" class="bg-slate-900 text-slate-400 border border-slate-700 px-2.5 py-1 rounded-lg text-[9px] font-bold transition">वडोदरा (North)</button>
+                <button onclick="filterDirection('South')" id="btnDirSouth" class="bg-slate-900 text-slate-400 border border-slate-700 px-2.5 py-1 rounded-lg text-[9px] font-bold transition">भरूच/सूरत (South)</button>
+            </div>
+
+            <!-- Search Bar inside Timetable -->
+            <div class="relative">
+                <input type="text" id="trainSearchInput" onkeyup="filterTrains()" placeholder="ट्रेन खोजें (नाम या नंबर)..." class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none transition">
+                <i class="fa-solid fa-magnifying-glass absolute right-3 top-2.5 text-slate-500 text-[10px]"></i>
+            </div>
+
+            <!-- Scrollable Timetable List -->
+            <div class="space-y-2 max-h-[220px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-700" id="timetableList">
+                <!-- Trains will be injected dynamically by JS -->
+            </div>
+        </div>
+
+        <!-- NOBLE MISSION & OBJECTIVE CARD -->
+        <div class="bg-gradient-to-br from-slate-800/90 to-slate-900/90 border border-amber-500/10 rounded-3xl p-4 shadow-md text-center space-y-2 relative overflow-hidden">
+            <h3 class="text-[10px] uppercase text-amber-400 tracking-wider font-black flex items-center justify-center gap-1">
+                <i class="fa-solid fa-heart text-rose-500 animate-pulse"></i> हमारा संकल्प: पालेज का समय बचाना
+            </h3>
+            <p class="text-xs text-slate-300 leading-relaxed font-medium">
+                इस डिजिटल सेवा का मुख्य उद्देश्य वलन और किसनार फाटक से गुजरने वाले हमारे पालेज वासियों का <strong class="text-amber-400">कीमती समय बचाना</strong> है।
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Bottom Floating Banner -->
+    <div class="fixed bottom-0 left-0 right-0 bg-slate-950 border-t border-slate-800 py-2.5 px-4 z-40">
+        <div class="max-w-md mx-auto flex items-center justify-between text-[10px] text-slate-400">
+            <span class="flex items-center gap-1"><i class="fa-solid fa-shield-halved text-amber-500"></i> डेवलपर: <span id="userIdDisplay" class="font-mono text-slate-300">...</span> (<span class="font-bold text-amber-400">सफवान पठान</span>)</span>
+            <span class="text-slate-500 font-extrabold flex items-center gap-1">
+                <i class="fa-solid fa-heart text-rose-500 animate-pulse"></i> SP PIZZA GROUP
+            </span>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-14 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 py-3 px-4 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300 translate-y-24 opacity-0 z-50 max-w-sm w-[90%]">
+        <div id="toastIcon" class="text-base"></div>
+        <p id="toastMessage" class="text-xs font-semibold text-slate-200"></p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- FIREBASE AND MULTI-GATE SYNC SCRIPT -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, addDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBhFRvPZ6siiL0KRNj0dywrNJfXpzfu_xU",
+            authDomain: "fatak-mitr.firebaseapp.com",
+            projectId: "fatak-mitr",
+            storageBucket: "fatak-mitr.firebasestorage.app",
+            messagingSenderId: "282721640008",
+            appId: "1:282721640008:web:6429e4cb34f262bf22c27d",
+            measurementId: "G-SJB3F9Y64V"
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isFirebaseConnected = false;
+        let activeTimerInterval = null;
+        
+        let unsubscribeStatus = null;
+        let unsubscribeLogs = null;
+        let unsubscribeChat = null;
+
+        let currentGateId = "valan_fatak"; 
+
+        // PALEJ STATIC TRAIN TIME DATA WITH DIRECTION (North/South)
+        const trainSchedule = [
+            { no: "19418", name: "ADI BVI EXP", arr: "03:34", direction: "South" },
+            { no: "69175", name: "BH ANND MEMU", arr: "06:27", direction: "North" },
+            { no: "69112", name: "BRC ST MEMU", arr: "06:44", direction: "South" },
+            { no: "22930", name: "BRC DRD EXP", arr: "06:53", direction: "South" },
+            { no: "19033", name: "GUJARAT QUEEN", arr: "07:18", direction: "North" },
+            { no: "20908", name: "SAYAJI NAGARI EXP", arr: "08:09", direction: "South" },
+            { no: "22954", name: "GUJARAT EXPRESS", arr: "09:18", direction: "South" },
+            { no: "12929", name: "BL BRC SF EXP", arr: "09:33", direction: "North" },
+            { no: "59049", name: "BL BRC PASSENGER", arr: "10:16", direction: "North" },
+            { no: "69110", name: "BRC BH MEMU", arr: "10:50", direction: "South" },
+            { no: "19016", name: "SAURASHTRA EXP", arr: "10:50", direction: "South" },
+            { no: "22953", name: "GUJARAT EXPRESS", arr: "11:32", direction: "North" },
+            { no: "59050", name: "BRC BL PASSENGER", arr: "16:09", direction: "South" },
+            { no: "19015", name: "SAURASHTRA EXP", arr: "16:55", direction: "North" },
+            { no: "12930", name: "BRC BL SF EXP", arr: "17:40", direction: "South" },
+            { no: "69109", name: "ST BRC MEMU", arr: "18:02", direction: "North" },
+            { no: "22929", name: "DRD BRC EXP", arr: "19:43", direction: "North" },
+            { no: "69176", name: "ANND BH MEMU", arr: "20:09", direction: "South" },
+            { no: "69111", name: "ST BRC MEMU", arr: "20:14", direction: "North" },
+            { no: "20907", name: "SAYAJI NAGARI EXP", arr: "20:43", direction: "North" },
+            { no: "19034", name: "GUJARAT QUEEN", arr: "20:52", direction: "South" },
+            { no: "19218", name: "SAU JANATA EXP", arr: "22:46", direction: "South" }
+        ];
+
+        let selectedDirection = "ALL";
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (window.location.protocol === 'file:') {
+                document.getElementById("fileProtocolWarning").classList.remove("hidden");
+            }
+            initApp();
+            renderTimetableList();
+            startSmartWarningEngine(); 
+        });
+
+        async function initApp() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                await signInAnonymously(auth);
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        isFirebaseConnected = true;
+                        document.getElementById("userIdDisplay").innerText = user.uid.substring(0, 6).toUpperCase();
+                        syncGateData();
+                        setupActiveUsersSimulator();
+                    }
+                });
+            } catch (error) {
+                console.error("Initialization Failed:", error);
+                document.getElementById("errorDetails").innerText = error.message;
+                document.getElementById("connectionErrorBanner").classList.remove("hidden");
+            }
+        }
+
+        window.onGateChange = function() {
+            const selector = document.getElementById("gateSelect");
+            currentGateId = selector.value;
+            document.getElementById("chatGateLabel").innerText = currentGateId === 'valan_fatak' ? "Valan Chat" : "Kisnar Chat";
+            showToast(`फाटक बदला: ${selector.options[selector.selectedIndex].text}`, "info");
+            syncGateData();
+        }
+
+        function syncGateData() {
+            if (!isFirebaseConnected || !currentUser) return;
+
+            if (unsubscribeStatus) unsubscribeStatus();
+            if (unsubscribeLogs) unsubscribeLogs();
+            if (unsubscribeChat) unsubscribeChat();
+
+            const statusDocRef = doc(db, 'fatak_system', currentGateId);
+            unsubscribeStatus = onSnapshot(statusDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    const lastChangedDate = data.lastChanged ? data.lastChanged.toDate() : new Date();
+                    updateGateStatusUI(data.status, lastChangedDate, data.reporter, data.upvotes || 0, data.downvotes || 0);
+                } else {
+                    setDoc(statusDocRef, {
+                        status: "OPEN",
+                        lastChanged: serverTimestamp(),
+                        reporter: "सिस्टम",
+                        upvotes: 0,
+                        downvotes: 0,
+                        votedUsers: {}
+                    });
+                }
+            }, (err) => { displayError(err.message); });
+
+            const logsCollectionRef = collection(db, 'fatak_system', currentGateId, 'logs');
+            unsubscribeLogs = onSnapshot(logsCollectionRef, (querySnapshot) => {
+                const logs = [];
+                querySnapshot.forEach((doc) => { logs.push({ id: doc.id, ...doc.data() }); });
+                logs.sort((a, b) => (b.time?.toDate() || 0) - (a.time?.toDate() || 0));
+                renderLogsUI(logs);
+            });
+
+            const chatCollectionRef = collection(db, 'fatak_system', currentGateId, 'chats');
+            unsubscribeChat = onSnapshot(chatCollectionRef, (querySnapshot) => {
+                const messages = [];
+                querySnapshot.forEach((doc) => { messages.push({ id: doc.id, ...doc.data() }); });
+                messages.sort((a, b) => (a.timestamp?.toDate() || 0) - (b.timestamp?.toDate() || 0));
+                renderMessagesUI(messages);
+            });
+        }
+
+        window.reportNewStatus = async function(newStatus) {
+            if (!isFirebaseConnected) return;
+            const reporterName = "पालेज यात्री " + currentUser.uid.substring(0, 4).toUpperCase();
+            const statusDocRef = doc(db, 'fatak_system', currentGateId);
+
+            try {
+                const docSnap = await getDoc(statusDocRef);
+                if (docSnap.exists() && docSnap.data().status === newStatus) {
+                    showToast("यह स्थिति पहले से ही अद्यतन है!", "info");
+                    return;
+                }
+
+                if (docSnap.exists()) {
+                    const old = docSnap.data();
+                    const prevTime = old.lastChanged ? old.lastChanged.toDate() : new Date();
+                    const durationStr = calculateDuration(prevTime, new Date());
+                    
+                    await addDoc(collection(db, 'fatak_system', currentGateId, 'logs'), {
+                        status: old.status,
+                        time: old.lastChanged || serverTimestamp(),
+                        duration: durationStr,
+                        reporter: old.reporter || "यात्री"
+                    });
+                }
+
+                await setDoc(statusDocRef, {
+                    status: newStatus,
+                    lastChanged: serverTimestamp(),
+                    reporter: reporterName,
+                    upvotes: 1,
+                    downvotes: 0,
+                    votedUsers: {}
+                });
+
+                showToast(`रिपोर्ट दर्ज: फाटक ${newStatus === 'OPEN' ? 'खुल गया' : 'बंद है'}`, "success");
+            } catch (error) {
+                showToast("त्रुटि: " + error.message, "error");
+            }
+        }
+
+        window.voteStatus = async function(isUpvote) {
+            if (!isFirebaseConnected) return;
+            const statusDocRef = doc(db, 'fatak_system', currentGateId);
+            
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const sfDoc = await transaction.get(statusDocRef);
+                    if (!sfDoc.exists()) return;
+
+                    let voters = sfDoc.data().votedUsers || {};
+                    let upvotes = sfDoc.data().upvotes || 0;
+                    let downvotes = sfDoc.data().downvotes || 0;
+
+                    if (voters[currentUser.uid]) {
+                        throw new Error("आप इस अपडेट को पहले ही वोट कर चुके हैं!");
+                    }
+
+                    voters[currentUser.uid] = isUpvote ? 'up' : 'down';
+                    if (isUpvote) upvotes += 1; else downvotes += 1;
+
+                    transaction.update(statusDocRef, {
+                        votedUsers: voters,
+                        upvotes: upvotes,
+                        downvotes: downvotes
+                    });
+                });
+                showToast("पुष्टि के लिए धन्यवाद!", "success");
+            } catch (error) {
+                showToast(error.message, "info");
+            }
+        }
+
+        window.sendChatMessage = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById("chatInput");
+            if (!input.value.trim() || !isFirebaseConnected) return;
+
+            try {
+                await addDoc(collection(db, 'fatak_system', currentGateId, 'chats'), {
+                    text: input.value.trim(),
+                    sender: "यात्री_" + currentUser.uid.substring(0, 4).toUpperCase(),
+                    timestamp: serverTimestamp()
+                });
+                input.value = "";
+            } catch (err) {
+                showToast("भेजने में विफल: " + err.message, "error");
+            }
+        }
+
+        // ==========================================
+        // SMART LOCAL TRAIN WARNING ENGINE (ALWAYS SHOWS NEXT TRAIN)
+        // ==========================================
+        function startSmartWarningEngine() {
+            setInterval(checkUpcomingTrains, 1000);
+        }
+
+        function checkUpcomingTrains() {
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+            const currentSeconds = now.getSeconds();
+
+            let activeWarningTrain = null;
+            let minDiff = Infinity;
+
+            trainSchedule.forEach(train => {
+                const [h, m] = train.arr.split(":").map(Number);
+                const trainMinutes = h * 60 + m;
+                let diff = trainMinutes - currentMinutes;
+
+                if (diff < 0) diff += 24 * 60; // Next day wrap-around
+
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    activeWarningTrain = train;
+                }
+            });
+
+            if (activeWarningTrain) {
+                const isNorth = activeWarningTrain.direction === "North";
+                document.getElementById("alertTrainName").innerText = `${activeWarningTrain.name} (${activeWarningTrain.no})`;
+                document.getElementById("alertTrainDetails").innerText = `समय: ${activeWarningTrain.arr} | दिशा: ${isNorth ? 'वडोदरा (North)' : 'भरूच/सूरत (South)'}`;
+                
+                let countdownMins = minDiff;
+                let countdownSecs = 0;
+                if (countdownMins > 0) {
+                    countdownMins -= 1;
+                    countdownSecs = 60 - currentSeconds;
+                }
+                
+                // Hour calculation if more than 60 mins
+                const h = String(Math.floor(countdownMins / 60)).padStart(2, '0');
+                const m = String(countdownMins % 60).padStart(2, '0');
+                const s = String(countdownSecs).padStart(2, '0');
+                
+                document.getElementById("alertTimeCountdown").innerText = `${h}:${m}:${s}`;
+
+                // Show urgent danger blinking if train arrives in <= 15 minutes
+                const warningLabel = document.getElementById("gateCloseWarningLabel");
+                const alertContainer = document.getElementById("smartTrainAlertBlock");
+                if (minDiff <= 15) {
+                    warningLabel.classList.remove("hidden");
+                    alertContainer.className = "bg-gradient-to-r from-rose-950/40 to-slate-800 border-2 border-rose-500/50 p-4 rounded-2xl shadow-lg space-y-3 animate-pulse";
+                } else {
+                    warningLabel.classList.add("hidden");
+                    alertContainer.className = "bg-gradient-to-r from-amber-600/10 to-slate-800 border border-amber-500/30 p-4 rounded-2xl shadow-lg space-y-3";
+                }
+            }
+        }
+
+        // ==========================================
+        // DYNAMIC TRAIN LIST WITH FILTRATION
+        // ==========================================
+        window.filterDirection = function(dir) {
+            selectedDirection = dir;
+            // Update Active Buttons
+            document.getElementById("btnDirALL").className = dir === 'ALL' ? "bg-amber-500 text-slate-950 px-2.5 py-1 rounded-lg text-[9px] font-black tracking-wide transition" : "bg-slate-900 text-slate-400 border border-slate-700 px-2.5 py-1 rounded-lg text-[9px] font-bold transition";
+            document.getElementById("btnDirNorth").className = dir === 'North' ? "bg-amber-500 text-slate-950 px-2.5 py-1 rounded-lg text-[9px] font-black tracking-wide transition" : "bg-slate-900 text-slate-400 border border-slate-700 px-2.5 py-1 rounded-lg text-[9px] font-bold transition";
+            document.getElementById("btnDirSouth").className = dir === 'South' ? "bg-amber-500 text-slate-950 px-2.5 py-1 rounded-lg text-[9px] font-black tracking-wide transition" : "bg-slate-900 text-slate-400 border border-slate-700 px-2.5 py-1 rounded-lg text-[9px] font-bold transition";
+            
+            renderTimetableList();
+        }
+
+        window.filterTrains = function() {
+            const query = document.getElementById("trainSearchInput").value.toLowerCase();
+            const listItems = document.getElementById("timetableList").children;
+            
+            let filteredIndex = 0;
+            trainSchedule.forEach((train) => {
+                // If it matches selected filter direction
+                if (selectedDirection === "ALL" || train.direction === selectedDirection) {
+                    const el = listItems[filteredIndex];
+                    if (el) {
+                        if (train.name.toLowerCase().includes(query) || train.no.includes(query)) {
+                            el.style.display = "flex";
+                        } else {
+                            el.style.display = "none";
+                        }
+                    }
+                    filteredIndex++;
+                }
+            });
+        }
+
+        function renderTimetableList() {
+            const container = document.getElementById("timetableList");
+            container.innerHTML = "";
+
+            let filtered = trainSchedule;
+            if (selectedDirection !== "ALL") {
+                filtered = trainSchedule.filter(t => t.direction === selectedDirection);
+            }
+
+            filtered.forEach((train) => {
+                const isNorth = train.direction === "North";
+                const div = document.createElement("div");
+                div.className = "bg-slate-900/40 p-2 rounded-xl border border-slate-700/40 flex justify-between items-center text-xs";
+                div.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded flex items-center justify-center font-bold ${isNorth ? 'bg-sky-500/10 text-sky-400' : 'bg-amber-500/10 text-amber-400'}">
+                            <i class="fa-solid ${isNorth ? 'fa-arrow-up-long' : 'fa-arrow-down-long'} text-[10px]"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-extrabold text-slate-200 text-[11px]">${train.name}</span>
+                                <span class="text-[8px] font-mono bg-slate-800 text-slate-400 px-1 py-0.5 rounded font-black">${train.no}</span>
+                            </div>
+                            <p class="text-[8px] text-slate-500">दिशा: ${isNorth ? 'वडोदरा (North)' : 'भरूच/सूरत (South)'}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-mono font-bold text-slate-300 text-[10px]">${train.arr}</p>
+                        <p class="text-[8px] text-slate-500">पालेज आगमन</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ==========================================
+        // UI ENGINE RENDERING HELPERS
+        // ==========================================
+        function updateGateStatusUI(status, lastChanged, reporter, upvotes, downvotes) {
+            const card = document.getElementById("statusCard");
+            const iconContainer = document.getElementById("statusIconContainer");
+            const icon = document.getElementById("statusIcon");
+            const badge = document.getElementById("statusBadge");
+            const sText = document.getElementById("statusText");
+            const updateSource = document.getElementById("updateSource");
+            
+            document.getElementById("upvoteCount").innerText = upvotes;
+            document.getElementById("downvoteCount").innerText = downvotes;
+            document.getElementById("verificationArea").classList.remove("hidden");
+
+            const total = upvotes + downvotes;
+            const score = total > 0 ? Math.round((upvotes / total) * 100) : 100;
+            document.getElementById("reliabilityScore").innerText = `${score}% विश्वसनीय जानकारी`;
+
+            if (status === "OPEN") {
+                card.className = "rounded-2xl p-4 shadow-xl transition-all duration-500 border-2 bg-emerald-950/20 border-emerald-500/40 space-y-3";
+                iconContainer.className = "w-16 h-16 rounded-full flex items-center justify-center text-3xl bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 shrink-0";
+                icon.className = "fa-solid fa-lock-open";
+                badge.className = "inline-block bg-emerald-500/20 text-emerald-400 px-2.5 py-0.5 rounded-full text-[10px] font-bold mb-0.5 animate-pulse";
+                badge.innerText = "रास्ता खुला है";
+                sText.innerText = "फाटक अभी खुला है";
+                sText.className = "text-base font-black text-emerald-400";
+            } else {
+                card.className = "rounded-2xl p-4 shadow-xl transition-all duration-500 border-2 bg-rose-950/20 border-rose-500/40 space-y-3";
+                iconContainer.className = "w-16 h-16 rounded-full flex items-center justify-center text-3xl bg-rose-500 text-slate-950 shadow-md shadow-rose-500/20 shrink-0";
+                icon.className = "fa-solid fa-road-barrier";
+                badge.className = "inline-block bg-rose-500/20 text-rose-400 px-2.5 py-0.5 rounded-full text-[10px] font-bold mb-0.5";
+                badge.innerText = "फाटक बंद है";
+                sText.innerText = "रास्ता रुका हुआ है";
+                sText.className = "text-base font-black text-rose-400";
+            }
+
+            updateSource.innerHTML = `अंतिम अपडेट: <strong class="text-slate-300">${reporter}</strong>`;
+            if (activeTimerInterval) clearInterval(activeTimerInterval);
+            activeTimerInterval = setInterval(() => {
+                const diff = Math.abs(new Date() - lastChanged);
+                const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+                const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                document.getElementById("liveTimer").innerText = `${hrs}:${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function renderLogsUI(logs) {
+            const container = document.getElementById("historyLogs");
+            document.getElementById("logCount").innerText = `${logs.length} गतिविधियां`;
+            container.innerHTML = logs.length === 0 ? `<p class="text-xs text-slate-500 text-center py-3">इस फाटक का आज का कोई इतिहास नहीं है।</p>` : "";
+
+            logs.forEach((log) => {
+                const isOpened = log.status === "OPEN";
+                const timeStr = log.time ? log.time.toDate().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }) : "अभी";
+                const div = document.createElement("div");
+                div.className = "flex justify-between items-center bg-slate-800/40 p-2.5 rounded-xl border border-slate-700/30";
+                div.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] ${isOpened ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">
+                            <i class="${isOpened ? 'fa-solid fa-lock-open' : 'fa-solid fa-road-barrier'}"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold ${isOpened ? 'text-emerald-400' : 'text-rose-400'}">${isOpened ? 'खुला था' : 'बंद था'}</p>
+                            <p class="text-[9px] text-slate-500">द्वारा: ${log.reporter}</p>
+                        </div>
+                    </div>
+                    <div class="text-right"><p class="text-xs font-bold text-slate-300">${timeStr}</p><p class="text-[9px] text-amber-500">अवधि: ${log.duration}</p></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderMessagesUI(messages) {
+            const container = document.getElementById("chatMessages");
+            container.innerHTML = messages.length === 0 ? `<p class="text-xs text-slate-500 text-center py-3">इस फाटक ग्रुप में कोई संदेश नहीं है।</p>` : "";
+
+            messages.forEach((msg) => {
+                const timeStr = msg.timestamp ? msg.timestamp.toDate().toLocaleTimeString('hi-IN', {hour: '2-digit', minute:'2-digit'}) : "अभी";
+                const card = document.createElement("div");
+                card.className = "bg-slate-900/50 p-2 rounded-xl border border-slate-800 flex flex-col space-y-0.5";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center text-[9px]">
+                        <span class="font-bold text-amber-400"><i class="fa-solid fa-circle-user text-slate-500"></i> ${msg.sender}</span>
+                        <span class="text-slate-500 font-mono">${timeStr}</span>
+                    </div>
+                    <p class="text-xs text-slate-300">${msg.text}</p>
+                `;
+                container.appendChild(card);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function calculateDuration(start, end) {
+            const mins = Math.floor(Math.abs(end - start) / 60000);
+            if (mins < 1) return "कुछ सेकंड";
+            if (mins < 60) return `${mins} मिनट`;
+            return `${Math.floor(mins / 60)} घंटा ${mins % 60} मिनट`;
+        }
+
+        function setupActiveUsersSimulator() {
+            const activeUserEl = document.getElementById("activeUsersCount");
+            setInterval(() => {
+                const shift = Math.floor(Math.random() * 3) - 1;
+                let val = parseInt(activeUserEl.innerText) + shift;
+                activeUserEl.innerText = val < 1 ? 1 : val;
+            }, 6000);
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById("toastNotification");
+            const icon = document.getElementById("toastIcon");
+            document.getElementById("toastMessage").innerText = message;
+            
+            icon.innerHTML = type === "success" ? `<i class="fa-solid fa-circle-check text-emerald-400"></i>` : `<i class="fa-solid fa-circle-info text-sky-400"></i>`;
+            toast.classList.remove("translate-y-24", "opacity-0");
+            setTimeout(() => toast.classList.add("translate-y-24", "opacity-0"), 2500);
+        }
+
+        function displayError(msg) {
+            document.getElementById("errorDetails").innerText = msg;
+            document.getElementById("connectionErrorBanner").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
+
+```
